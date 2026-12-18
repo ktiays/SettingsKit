@@ -62,11 +62,11 @@ struct SettingsSidebar<SectionID: Hashable, Destination: Hashable>: View {
 
     private func rows(in group: SettingsGroup<SectionID>) -> some View {
         ForEach(group.sections) { section in
-            if let symbol = section.systemImage, let color = section.iconColor {
+            if let image = section.image, let color = section.iconColor {
                 Label {
                     Text(section.title)
                 } icon: {
-                    SettingsSectionIcon(systemImage: symbol, color: color)
+                    SettingsSectionIcon(image: image, color: color)
                 }
                 .labelStyle(SettingsSectionLabelStyle())
                 .tag(section.id)
@@ -74,9 +74,16 @@ struct SettingsSidebar<SectionID: Hashable, Destination: Hashable>: View {
                 Label {
                     Text(section.title)
                 } icon: {
-                    if let symbol = section.systemImage {
-                        Image(systemName: symbol)
-                            .foregroundStyle(.secondary)
+                    if let image = section.image {
+                        if section.systemImage != nil {
+                            image.foregroundStyle(.secondary)
+                        } else {
+                            image
+                                .resizable()
+                                .scaledToFit()
+                                .foregroundStyle(.secondary)
+                                .frame(width: 16, height: 16)
+                        }
                     }
                 }
                 .tag(section.id)
@@ -114,12 +121,9 @@ struct SettingsSidebar<SectionID: Hashable, Destination: Hashable>: View {
     }
 }
 
-/// A white symbol on a colored, rounded square, in the style of the system settings sidebar.
-///
-/// The symbol is fitted into a fixed box inside the square, so every symbol keeps the same
-/// margin from the edges whatever its aspect ratio, and the sidebar does not enlarge it.
+/// The sidebar fits each image inside a colored, rounded square with a consistent margin.
 private struct SettingsSectionIcon: View {
-    let systemImage: String
+    let image: Image
     let color: Color
 
     private static let size: CGFloat = 20
@@ -127,7 +131,7 @@ private struct SettingsSectionIcon: View {
     private static let cornerRadius: CGFloat = 5
 
     var body: some View {
-        Image(systemName: systemImage)
+        image
             .resizable()
             .scaledToFit()
             .fontWeight(.medium)

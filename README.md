@@ -51,6 +51,12 @@ struct ExampleApp: App {
 
 SettingsKit supplies the grouped `Form`, sidebar search, and Back and Forward controls. Content can include standard controls and custom SwiftUI views. `SettingsWindow` also installs the Settings command (⌘,).
 
+Use `image:` to supply a SwiftUI image from an asset catalog or an AppKit drawing. Template images appear white on a colored background and use the secondary foreground style when you omit `iconColor`.
+
+```swift
+SettingsSection("Appearance", id: .appearance, image: Image("Palette").renderingMode(.template), iconColor: .blue)
+```
+
 For nested pages, use value-based `NavigationLink`s with the `destinationTitle` and `destinationContent` parameters. Each window maintains its own navigation history.
 
 To embed settings in an existing scene, use `SettingsView` and install `SettingsNavigationCommands` with the scene's `.commands` modifier.
