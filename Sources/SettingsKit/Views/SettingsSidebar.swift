@@ -66,7 +66,7 @@ struct SettingsSidebar<SectionID: Hashable, Destination: Hashable>: View {
                 Label {
                     Text(section.title)
                 } icon: {
-                    SettingsSectionIcon(image: image, color: color)
+                    SettingsSectionIcon(image: image, isSystemImage: section.systemImage != nil, color: color)
                 }
                 .labelStyle(SettingsSectionLabelStyle())
                 .tag(section.id)
@@ -121,30 +121,37 @@ struct SettingsSidebar<SectionID: Hashable, Destination: Hashable>: View {
     }
 }
 
-/// The sidebar fits each image inside a colored, rounded square with a consistent margin.
+/// The sidebar preserves the optical margins of system symbols and scales custom images to fit.
 private struct SettingsSectionIcon: View {
     let image: Image
+    let isSystemImage: Bool
     let color: Color
 
     private static let size: CGFloat = 20
-    private static let symbolSize: CGFloat = 13
+    private static let customImageSize: CGFloat = 13
     private static let cornerRadius: CGFloat = 5
 
     var body: some View {
-        image
-            .resizable()
-            .scaledToFit()
-            .fontWeight(.medium)
-            .foregroundStyle(.white)
-            .frame(width: Self.symbolSize, height: Self.symbolSize)
-            .frame(width: Self.size, height: Self.size)
-            .background {
-                // The shadow keeps the icon distinct from a selection highlight of the same color.
-                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                    .fill(color.gradient)
-                    .shadow(color: .black.opacity(0.3), radius: 1, y: 0.5)
+        Group {
+            if isSystemImage {
+                image.font(.system(size: 12, weight: .medium))
+            } else {
+                image
+                    .resizable()
+                    .scaledToFit()
+                    .fontWeight(.medium)
+                    .frame(width: Self.customImageSize, height: Self.customImageSize)
             }
-            .accessibilityHidden(true)
+        }
+        .foregroundStyle(.white)
+        .frame(width: Self.size, height: Self.size)
+        .background {
+            // The shadow keeps the icon distinct from a selection highlight of the same color.
+            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                .fill(color.gradient)
+                .shadow(color: .black.opacity(0.3), radius: 1, y: 0.5)
+        }
+        .accessibilityHidden(true)
     }
 }
 
